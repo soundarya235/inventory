@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Grocery Inventory</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Excel -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<!-- PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    *{
+      font-family: 'Poppins', sans-serif;
+    }
+  </style>
+</head>
+
+<body class="bg-gray-100">
+
+  <!-- MAIN CONTAINER -->
+  <div class="flex min-h-screen">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar"
+      class="fixed md:relative top-0 left-0 h-screen w-64 bg-gray-900 text-white
+      transform -translate-x-full md:translate-x-0 transition-transform duration-300
+      flex flex-col shadow-2xl z-50">
+
+    <div class="p-5 text-xl font-bold border-b border-gray-700">
+        FreshCart
+     </div>
+
+  <nav class="flex-1 p-3 space-y-2">
+
+    <a href="index.html" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800">
+      📊 Dashboard
+    </a>
+
+    <a href="product.html" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800">
+      📦 Products
+    </a>
+
+    <a href="orders.html" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800">
+      🛒 Orders
+    </a>
+
+    <a href="suppliers.html" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800">
+      👥 suppliers
+    </a>
+
+    <a href="reports.html" class="flex items-center gap-3 px-4 py-3 rounded-lg bg-gray-600">
+      📑 Reports
+    </a>
+
+    
+
+  </nav>
+</aside>
+<div 
+  id="overlay"
+  class="hidden fixed inset-0 bg-black/40 z-40 md:hidden"
+  onclick="toggleSidebar()">
+</div>
+    <!-- CONTENT -->
+    <div class="flex-1 flex flex-col">
+
+      <header class="bg-white shadow-md px-6 py-4 flex items-center justify-between">
+
+  <!-- LEFT: menu -->
+  <div class="flex items-center gap-3">
+    <button onclick="toggleSidebar()" class="md:hidden text-2xl">
+      ☰
+    </button>
+
+    <h1 class="text-xl font-semibold text-gray-700">
+      Inventory Management
+    </h1>
+  </div>
+  <div class="flex gap-3 mb-4">
+
+  <button onclick="exportExcel()" 
+    class="bg-green-600 text-white px-4 py-2 rounded">
+    Export Excel
+  </button>
+
+  <button onclick="exportPDF()" 
+    class="bg-red-600 text-white px-4 py-2 rounded">
+    Export PDF
+  </button>
+
+</div>
+
+
+
+  <!-- RIGHT: profile -->
+  <div class="flex items-center gap-4">
+    <span class="text-gray-600 hidden md:block">Admin</span>
+    
+  </div>
+
+</header>
+<h2 class="text-2xl font-bold mb-4">Reports Dashboard</h2>
+
+<!-- SUMMARY CARDS -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 text-center">
+
+  <div class="bg-white p-5 rounded shadow">
+    <h3 class="text-gray-500">Total Orders</h3>
+    <p id="totalOrders" class="text-3xl font-bold mt-2"></p>
+  </div>
+
+  <div class="bg-white p-5 rounded shadow">
+    <h3 class="text-gray-500">Total Revenue</h3>
+    <p id="totalRevenue" class="text-3xl font-bold mt-2"></p>
+  </div>
+
+  <div class="bg-white p-5 rounded shadow">
+    <h3 class="text-gray-500">Pending Orders</h3>
+    <p id="pendingOrders" class="text-3xl font-bold mt-2"></p>
+  </div>
+
+  <div class="bg-white p-5 rounded shadow">
+    <h3 class="text-gray-500">Delivered Orders</h3>
+    <p id="deliveredOrders" class="text-3xl font-bold mt-2"></p>
+  </div>
+
+</div>
+
+<!-- TABLE 1: ORDERS -->
+<div class="bg-white p-4 shadow rounded mb-6">
+  <h3 class="font-bold mb-3">Recent Orders</h3>
+
+  <table class="w-full border border-gray-200 text-left">
+
+  <thead class="bg-gray-100">
+    <tr>
+      <th class="p-3">ID</th>
+      <th class="p-3">Customer</th>
+      <th class="p-3">Product</th>
+      <th class="p-3">Qty</th>
+      <th class="p-3">Total</th>
+      <th class="p-3">Status</th>
+    </tr>
+  </thead>
+
+  <tbody id="ordersTable" class="text-gray-700"></tbody>
+
+</table>
+</div>
+
+<!-- TABLE 2: PRODUCTS -->
+<div class="bg-white p-4 shadow rounded">
+  <h3 class="font-bold mb-3 text-red-600">Low Stock Products</h3>
+
+  <table class="w-full border">
+    <thead>
+      <tr class="bg-gray-100">
+        <th class="p-2">SKU</th>
+        <th>Name</th>
+        <th>Stock</th>
+        <th>Price</th>
+      </tr>
+    </thead>
+
+    <tbody id="stockTable"></tbody>
+  </table>
+</div>
+
+
+      
+    </div>
+
+  </div>
+
+  
+<script src="Assets/js/report.js"></script>
+</body>
+</html>

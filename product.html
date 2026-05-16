@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Grocery Inventory-Products</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    *{
+      font-family: 'Poppins', sans-serif;
+    }
+  </style>
+</head>
+
+<body class="bg-gray-100">
+
+  <!-- MAIN CONTAINER -->
+  <div class="flex min-h-screen">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar"
+      class="fixed md:relative top-0 left-0 h-screen w-64 bg-gray-900 text-white
+      transform -translate-x-full md:translate-x-0 transition-transform duration-300
+      flex flex-col shadow-2xl z-50">
+
+    <div class="p-5 text-xl font-bold border-b border-gray-700">
+      FreshCart
+    </div>
+
+    <nav class="flex-1 p-3 space-y-2">
+
+      <a href="index.html" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800">
+        📊 Dashboard
+      </a>
+
+      <a href="product.html" class="flex items-center gap-3 px-4 py-3 rounded-lg bg-gray-500">
+      📦 Products
+      </a>
+
+      <a href="orders.html" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800">
+        🛒 Orders
+      </a>
+
+      <a href="suppliers.html" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800">
+        👥 suppliers
+      </a>
+
+      <a href="reports.html" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800">
+        📑 Reports
+      </a>
+
+      
+
+    </nav>
+    </aside>
+<div 
+  id="overlay"
+  class="hidden fixed inset-0 bg-black/40 z-40 md:hidden"
+  onclick="toggleSidebar()">
+</div>
+    <!-- CONTENT -->
+  <div class="flex-1 flex flex-col">
+
+    <header class="bg-white shadow-md px-6 py-4 flex items-center justify-between">
+
+      <!-- LEFT: menu -->
+      <div class="flex items-center gap-3">
+        <button onclick="toggleSidebar()" class="md:hidden text-2xl">
+        ☰
+        </button>
+
+        <h1 class="text-xl font-semibold text-gray-700">
+          Inventory Management
+        </h1>
+      </div>
+
+  
+
+      <!-- RIGHT: profile -->
+      <div class="flex items-center gap-4">
+        <span class="text-gray-600 hidden md:block">Admin</span>
+    
+      </div>
+
+
+    </header>
+
+      <!-- MAIN -->
+      <main class="p-6">
+
+        <!-- TOP SECTION -->
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+
+          <!-- LEFT -->
+          <div>
+
+            <h2 class="text-2xl font-bold text-gray-700">
+              Grocery Products
+            </h2>
+
+            <p class="text-gray-500 mt-1">
+              Manage your grocery stock easily
+            </p>
+
+          </div>
+
+          <!-- RIGHT -->
+          <div class="flex flex-col sm:flex-row gap-3">
+
+            <!-- FILTER -->
+            <!-- CENTER: search -->
+            <div class="hidden md:flex">
+  
+              <input
+              id="searchInput"
+               type="text"
+              placeholder="Search SKU, Product, Category..."
+              onkeyup="filterProducts()"
+              class="w-full px-4 py-2 border rounded-full shadow-sm focus:ring-2 focus:ring-green-400"
+              />
+
+            </div>
+
+            <!-- ADD BUTTON -->
+            <button onclick="openModal()"
+              class="bg-gray-900 text-white rounded-lg px-4 py-2">
+              + Add Product
+            </button>
+            <!--print purpose-->
+            <button
+                onclick="exportToExcel()"
+                class="bg-green-600 text-white px-4 py-2 rounded-lg">
+                Export Excel
+            </button>
+
+          <button
+            onclick="window.print()"
+            class="bg-red-600 text-white px-4 py-2 rounded-lg">
+            Export PDF
+          </button>
+
+          </div>
+
+        </div>
+        <div class="bg-white rounded-2xl shadow overflow-x-auto">
+
+  <table class="w-full min-w-[1000px]">
+
+    <thead class="bg-gray-100 border-b">
+
+      <tr>
+
+        <th class="text-left p-4">SKU</th>
+        <th class="text-left p-4">Product</th>
+        <th class="text-left p-4">Category</th>
+        <th class="text-left p-4">Barcode</th>
+        <th class="text-left p-4">Stock</th>
+        <th class="text-left p-4">Price</th>
+        <th class="text-left p-4">Status</th>
+        <th class="text-left p-4">MFG Date</th>
+        <th class="text-left p-4">EXP Date</th>
+        <th class="text-left p-4">Expiry Status</th>
+        <th class="text-left p-4">Action</th>
+
+      </tr>
+
+    </thead>
+
+    <tbody id="productTable">
+
+    </tbody>
+
+  </table>
+
+</div>
+
+        
+        
+        
+      </main>
+        <!-- PRODUCT MODAL -->
+<div id="productModal"
+class="hidden fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+
+  <div class="bg-white w-[95%] md:w-[800px] rounded-2xl p-6">
+
+    <!-- HEADER -->
+    <div class="flex items-center justify-between mb-6">
+
+      <h2 class="text-2xl font-bold text-gray-700">
+        Add Product
+      </h2>
+
+      <button onclick="closeModal()"
+      class="text-2xl font-bold text-gray-500">
+        ×
+      </button>
+
+    </div>
+
+    <!-- FORM -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+      <input id="sku"
+      type="text"
+      placeholder="SKU No"
+      class="border p-3 rounded-lg">
+
+      <input id="productName"
+      type="text"
+      placeholder="Product Name"
+      class="border p-3 rounded-lg">
+      <div>
+     <label class="block text-sm font-medium text-gray-600 mb-1">
+        Category
+      </label>
+
+    <select id="category"
+      class="border p-3 rounded-lg w-full">
+
+      <option value="">Select Category</option>
+
+      <option>Vegetables</option>
+      <option>Fruits</option>
+      <option>Dairy</option>
+      <option>Beverages</option>
+      <option>Snacks</option>
+      <option>Frozen Foods</option>
+      <option>Bakery</option>
+      <option>Rice & Grains</option>
+
+   </select>
+  </div>
+
+    <div>
+      <label class="block text-sm font-medium text-gray-600 mb-1">
+        Barcode
+      </label>
+
+      <input id="barcode"
+        type="text"
+      readonly
+      class="border p-3 rounded-lg w-full bg-gray-100">
+
+      <div class="mt-3">
+        <svg id="barcodePreview"></svg>
+      </div>
+    </div>
+
+      <input id="stock"
+      type="number"
+      placeholder="Stock"
+      class="border p-3 rounded-lg">
+      <div>
+  <label class="block text-sm font-medium text-gray-600 mb-1">
+    Unit
+  </label>
+
+  <select id="unit"
+    class="border p-3 rounded-lg w-full">
+
+    <option value="">Select Unit</option>
+    <option>Kg</option>
+    <option>Litre</option>
+    <option>Packets</option>
+    <option>Pcs</option>
+    <option>Box</option>
+
+  </select>
+</div>
+
+      <input id="price"
+      type="number"
+      placeholder="Price"
+      class="border p-3 rounded-lg">
+
+      <div>
+      <label class="block text-sm font-medium text-gray-600 mb-1">
+        Manufacturing Date
+      </label>
+
+        <input id="mfgDate"
+        type="date"
+        class="border p-3 rounded-lg w-full">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-600 mb-1">
+          Expiry Date
+        </label>
+
+        <input id="expDate"
+          type="date"
+          class="border p-3 rounded-lg w-full">
+        </div>
+
+    </div>
+
+    <!-- BUTTON -->
+    <div class="mt-6 flex justify-end">
+
+      <button onclick="saveProduct()"
+      class="bg-gray-900 text-white px-5 py-3 rounded-lg">
+        Save Product
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+      
+      
+
+    </div>
+
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  
+<script src="Assets/js/script.js"></script>
+</body>
+</html>

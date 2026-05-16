@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Orders - FreshCart</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    * { font-family: 'Poppins', sans-serif; }
+    @media print {
+    button, aside, header {
+    display: none !important;
+   }
+
+  body {
+    background: white;
+  }
+  }
+  </style>
+</head>
+
+<body class="bg-gray-100">
+
+<div class="flex min-h-screen">
+
+  <!-- SIDEBAR (your original) -->
+  <aside id="sidebar"
+    class="fixed md:relative top-0 left-0 h-screen w-64 bg-gray-900 text-white
+    transform -translate-x-full md:translate-x-0 transition-transform duration-300
+    flex flex-col shadow-2xl z-50">
+
+    <div class="p-5 text-xl font-bold border-b border-gray-700">
+      FreshCart
+    </div>
+
+    <nav class="flex-1 p-3 space-y-2">
+      <a href="index.html" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800">📊 Dashboard</a>
+      <a href="product.html" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800">📦 Products</a>
+      <a href="orders.html" class="flex items-center gap-3 px-4 py-3 rounded-lg bg-gray-600">🛒 Orders</a>
+      <a href="suppliers.html" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800">👥 Suppliers</a>
+      <a href="reports.html" class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-800">📑 Reports</a>
+      
+    </nav>
+  </aside>
+
+  <!-- overlay -->
+  <div id="overlay"
+    class="hidden fixed inset-0 bg-black/40 z-40 md:hidden"
+    onclick="toggleSidebar()">
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="flex-1 flex flex-col">
+
+    <!-- HEADER -->
+    <header class="bg-white shadow-md px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleSidebar()" class="md:hidden text-2xl">☰</button>
+        <h1 class="text-xl font-semibold text-gray-700">Orders Management</h1>
+      </div>
+
+      <div class="text-gray-600 hidden md:block">Admin Panel</div>
+    </header>
+
+    <!-- PAGE CONTENT -->
+    <main class="p-6">
+
+      <!-- ANALYTICS -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white p-4 rounded shadow">
+          <p class="text-gray-500">Total Orders</p>
+          <h2 id="totalOrders" class="text-2xl font-bold">0</h2>
+        </div>
+
+        <div class="bg-white p-4 rounded shadow">
+          <p class="text-gray-500">Pending</p>
+          <h2 id="pendingOrders" class="text-2xl font-bold text-yellow-500">0</h2>
+        </div>
+
+        <div class="bg-white p-4 rounded shadow">
+          <p class="text-gray-500">Delivered</p>
+          <h2 id="deliveredOrders" class="text-2xl font-bold text-green-600">0</h2>
+        </div>
+
+        <div class="bg-white p-4 rounded shadow">
+          <p class="text-gray-500">Revenue</p>
+          <h2 id="revenue" class="text-2xl font-bold text-blue-600">₹0</h2>
+        </div>
+      </div>
+
+      <!-- SEARCH + FILTER -->
+      <div class="flex flex-col md:flex-row gap-3 mb-4">
+        <input id="searchInput" onkeyup="renderTable()"
+          class="w-full p-2 border rounded"
+          placeholder="Search order or customer..." />
+
+        <select id="filterStatus" onchange="renderTable()"
+          class="p-2 border rounded">
+          <option value="All">All</option>
+          <option value="Pending">Pending</option>
+          <option value="Processing">Processing</option>
+          <option value="Delivered">Delivered</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </div>
+      <div class="flex justify-between mb-4">
+        <h2 class="text-lg font-semibold">Orders List</h2>
+
+        <button onclick="openForm()"
+          class="bg-green-600 text-white px-4 py-2 rounded">
+          + Add Order
+        </button>
+      </div>
+      <!--Excel print-->
+      <div class="flex gap-3 mb-4">
+
+          <button onclick="exportExcel()" class="bg-green-600 text-white px-4 py-2 rounded">
+            Export Excel
+          </button>
+
+          <button onclick="exportPDF()" class="bg-red-600 text-white px-4 py-2 rounded">
+            Download PDF
+          </button>
+
+          <button onclick="window.print()" class="bg-blue-600 text-white px-4 py-2 rounded">
+            Print
+          </button>
+
+      </div>
+
+      <!-- TABLE -->
+      <div class="bg-white rounded shadow overflow-x-auto">
+        <table class="w-full text-left">
+          <thead class="bg-gray-200">
+            <tr>
+              <th class="p-3">Order ID</th>
+              <th>Customer</th>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Total</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Action</th>
+  </tr>
+</thead>
+
+          <tbody id="ordersTable"></tbody>
+        </table>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal"
+  class="hidden fixed inset-0 bg-black/50 flex justify-center items-center z-50">
+
+  <div class="bg-white p-6 rounded w-96">
+    <h2 class="text-xl font-bold mb-3">Order Details</h2>
+    <div id="modalContent"></div>
+
+    <button onclick="closeModal()"
+      class="mt-4 bg-red-500 text-white px-4 py-2 rounded">
+      Close
+    </button>
+  </div>
+</div>
+<!-- ADD ORDER MODAL -->
+<!-- ADD ORDER MODAL -->
+<div id="formModal"
+class="hidden fixed inset-0 bg-black/50 flex justify-center items-center z-50">
+
+  <div class="bg-white p-6 rounded w-96">
+
+    <h2 class="text-xl font-bold mb-4">Add Order</h2>
+
+    <input id="customer" placeholder="Customer Name"
+    class="w-full border p-2 mb-3 rounded">
+
+    <input id="product" placeholder="Product Name"
+    class="w-full border p-2 mb-3 rounded">
+
+   <input id="qty" type="number" placeholder="Quantity"
+    class="w-full border p-2 mb-3 rounded">
+
+    <select id="unit" class="w-full border p-2 mb-3 rounded">
+        <option value="pcs">pcs</option>
+        <option value="kg">kg</option>
+        <option value="g">g</option>
+        <option value="ltr">ltr</option>
+        <option value="box">box</option>
+    </select>
+
+    <input id="total" type="number" placeholder="Total Price"
+    class="w-full border p-2 mb-3 rounded">
+
+    <select id="status" class="w-full border p-2 mb-3 rounded">
+      <option>Pending</option>
+      <option>Processing</option>
+      <option>Delivered</option>
+      <option>Cancelled</option>
+    </select>
+
+    <button onclick="addOrder()"
+    class="bg-green-600 text-white w-full py-2 rounded">
+      Save Order
+    </button>
+
+    <button onclick="closeForm()"
+    class="bg-red-500 text-white w-full py-2 rounded mt-2">
+      Cancel
+    </button>
+
+  </div>
+</div>
+<script src="Assets/js/order.js"></script>
+</body>
+</html>
